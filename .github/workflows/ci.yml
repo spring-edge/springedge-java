@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Java ${{ matrix.java }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['8', '11', '17', '21']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Start the mock SpringEdge API (nothing real is sent)
+        run: |
+          node mock-server/server.mjs 8787 &
+          for i in $(seq 1 20); do curl -s -o /dev/null http://127.0.0.1:8787/v1/__mock/stats && break; sleep 0.5; done
+      - name: Build and test
+        env:
+          SPRINGEDGE_MOCK_URL: http://127.0.0.1:8787
+        run: mvn -B -ntp verify
