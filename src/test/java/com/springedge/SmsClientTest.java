@@ -113,7 +113,7 @@ class SmsClientTest {
                 })
                 .build();
 
-        assertEquals("1.0.0", SpringEdge.VERSION);
+        assertEquals("1.0.1", SpringEdge.VERSION);
         SmsClient first = edge.sms();
         SmsClient second = edge.sms();
         assertSame(first, second);

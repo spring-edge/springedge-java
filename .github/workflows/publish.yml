@@ -1,0 +1,65 @@
+name: Publish to Maven Central
+
+# Publishes com.springedge:springedge-java through the Sonatype Central Portal (central.sonatype.com).
+# One-time setup:
+#   1. Central Portal account (contact@springedge.com) and the namespace com.springedge, verified with the
+#      DNS TXT record the Portal shows, added to springedge.com.
+#   2. Portal > Account > Generate User Token; save as repository secrets
+#      MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD.
+#   3. A GPG key for signing, public part sent to keys.openpgp.org; save the armored private key as
+#      GPG_PRIVATE_KEY and its passphrase as GPG_PASSPHRASE.
+# Release: bump <version> in pom.xml + CHANGELOG, commit, tag v<version>, push the tag, then
+#   gh workflow run publish.yml --ref v<version>
+# Check without publishing (no secrets needed): gh workflow run publish.yml --ref main -f dry_run=true
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build, test, javadoc and sources only (nothing is signed or published)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          server-id: central
+          server-username: MAVEN_CENTRAL_USERNAME
+          server-password: MAVEN_CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }} # empty in a dry run before setup: nothing is imported
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Start the mock SpringEdge API (nothing real is sent)
+        run: |
+          node mock-server/server.mjs 8787 &
+          for _ in $(seq 1 20); do curl -s -o /dev/null http://127.0.0.1:8787/v1/__mock/stats && break; sleep 0.5; done
+      - name: Tag matches pom version
+        if: ${{ !inputs.dry_run }}
+        run: test "v$(mvn -q -ntp help:evaluate -Dexpression=project.version -DforceStdout)" = "$GITHUB_REF_NAME"
+      - name: Build and test (dry run)
+        if: ${{ inputs.dry_run }}
+        env:
+          SPRINGEDGE_MOCK_URL: http://127.0.0.1:8787
+        run: |
+          mvn -B -ntp verify
+          ls -l target/*.jar
+      - name: Sign and publish
+        if: ${{ !inputs.dry_run }}
+        env:
+          SPRINGEDGE_MOCK_URL: http://127.0.0.1:8787
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: mvn -B -ntp -P release deploy

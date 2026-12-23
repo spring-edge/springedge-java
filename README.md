@@ -23,23 +23,15 @@ One API key works for both. Java 8 or newer, no dependencies.
 
 ## Install
 
-Until the first release is on Maven Central, add the jar from the [latest GitHub release](https://github.com/spring-edge/springedge-java/releases/latest) to your project, or build it:
-
-```bash
-git clone https://github.com/spring-edge/springedge-java.git
-cd springedge-java
-mvn -B install          # installs com.springedge:springedge-java:1.0.0 into your local Maven repository
-```
-
 ```xml
 <dependency>
   <groupId>com.springedge</groupId>
   <artifactId>springedge-java</artifactId>
-  <version>1.0.0</version>
+  <version>1.0.1</version>
 </dependency>
 ```
 
-Gradle: `implementation 'com.springedge:springedge-java:1.0.0'`
+Gradle: `implementation 'com.springedge:springedge-java:1.0.1'`
 
 You need a SpringEdge account and an API key (SpringEdge panel → Developers → API Keys). Keep the key out of your code:
 
