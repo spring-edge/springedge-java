@@ -1,9 +1,9 @@
 name: Publish to Maven Central
 
-# Publishes com.springedge:springedge-java through the Sonatype Central Portal (central.sonatype.com).
+# Publishes io.github.spring-edge:springedge-java through the Sonatype Central Portal (central.sonatype.com).
 # One-time setup:
-#   1. Central Portal account (contact@springedge.com) and the namespace com.springedge, verified with the
-#      DNS TXT record the Portal shows, added to springedge.com.
+#   1. Central Portal account (contact@springedge.com) and the namespace io.github.spring-edge, verified with
+#      a temporary public repository in the spring-edge organization named after the Portal's verification key.
 #   2. Portal > Account > Generate User Token; save as repository secrets
 #      MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD.
 #   3. A GPG key for signing, public part sent to keys.openpgp.org; save the armored private key as

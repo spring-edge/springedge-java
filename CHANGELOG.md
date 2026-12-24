@@ -1,9 +1,10 @@
 # Changelog
 
-## 1.0.1 (2026-12-23)
+## 1.0.1 (2026-12-24)
 
-First release on Maven Central (`com.springedge:springedge-java`), signed and published from GitHub Actions
-through the Sonatype Central Portal. No code changes from 1.0.0.
+First release on Maven Central (`io.github.spring-edge:springedge-java`), signed and published from GitHub Actions
+through the Sonatype Central Portal. The group ID is now `io.github.spring-edge` (it was `com.springedge` in 1.0.0);
+the Java package stays `com.springedge`, so no code changes are needed.
 
 ## 1.0.0 (2026-12-21)
 

@@ -25,13 +25,13 @@ One API key works for both. Java 8 or newer, no dependencies.
 
 ```xml
 <dependency>
-  <groupId>com.springedge</groupId>
+  <groupId>io.github.spring-edge</groupId>
   <artifactId>springedge-java</artifactId>
   <version>1.0.1</version>
 </dependency>
 ```
 
-Gradle: `implementation 'com.springedge:springedge-java:1.0.1'`
+Gradle: `implementation 'io.github.spring-edge:springedge-java:1.0.1'`
 
 You need a SpringEdge account and an API key (SpringEdge panel → Developers → API Keys). Keep the key out of your code:
 
